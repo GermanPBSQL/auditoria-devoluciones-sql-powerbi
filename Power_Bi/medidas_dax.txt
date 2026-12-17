@@ -1,0 +1,19 @@
+// 1. Total dinero devuelto en la cadena
+Total Devuelto = SUM('public vw_auditoria_maestra'[monto_devuelto])
+
+// 2. Total dinero involucrado en operaciones con al menos 1 alerta
+Monto en Riesgo = 
+CALCULATE(
+    SUM('public vw_auditoria_maestra'[monto_devuelto]),
+    'public vw_auditoria_maestra'[nivel_riesgo] <> "Normal"
+)
+
+// 3. Proporción de dinero irregular sobre el total
+% Dinero Irregular = DIVIDE([Monto en Riesgo], [Total Devuelto], 0)
+
+// 4. Cantidad de tickets marcados como sospechosos
+Casos Sospechosos = 
+CALCULATE(
+    COUNTROWS('public vw_auditoria_maestra'),
+    'public vw_auditoria_maestra'[nivel_riesgo] <> "Normal"
+)
